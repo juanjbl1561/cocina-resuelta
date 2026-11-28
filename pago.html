@@ -6,6 +6,7 @@
 <title>Cocina Resuelta — Checkout seguro</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="./assets/logo-cr.svg" type="image/svg+xml">
+<script defer src="https://cdn.whop.com/elements/amber/elements.js" data-whop-elements></script>
 
 <!-- Meta Pixel -->
 <script>
@@ -24,7 +25,7 @@ fbq('track','InitiateCheckout',{value:11.99,currency:'USD',content_name:'Cocina 
 /* Estilo de la landing en versión compacta: el formulario tiene que verse sin scrollear. */
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 [hidden]{display:none!important}
-a[href*="whop.com"]:not(.brand),#whop-slot a{display:none!important}
+
 body{font:15px/1.45 'DM Sans',system-ui,sans-serif;background:#FBF6EC;color:#1E2B23}
 .emo{width:1.15em;height:1.15em;vertical-align:-0.2em;display:inline-block}
 
@@ -63,7 +64,9 @@ details ul{list-style:none;font-size:13px;color:#33413A;display:flex;flex-direct
 .pay{background:#FFFFFF;border:1px solid #C4CFB8;border-radius:16px;overflow:hidden}
 .pay-total{display:flex;justify-content:space-between;align-items:baseline;padding:9px 14px;background:#1F3D2E;color:#D5DDD3;font-size:13px}
 .pay-total b{font-family:'Fraunces',serif;font-size:19px;color:#F4D77A}
-#whop-slot>div{min-height:420px;display:block;width:100%}
+#whop-slot:not([hidden]){min-height:420px}
+.pay-error{text-align:center;padding:12px 14px;font-size:13px}
+.pay-error[hidden],#whop-slot[hidden]{display:none}
 
 .assure{font-size:12px;font-weight:500;color:#33413A;text-align:center;line-height:1.6}
 .methods{font-size:11px;color:#4A564E;text-align:center}
@@ -164,6 +167,7 @@ details ul{font-size:18px;gap:8px;padding:6px 0 4px}
   <section class="pay">
     <div class="pay-total"><span>Total a pagar hoy</span><b id="total">US$ 11,99</b></div>
     <div id="whop-slot"></div>
+    <p class="pay-error" id="whop-error" role="alert" hidden>No pudimos cargar el formulario de pago. Recargá esta página para intentarlo de nuevo.</p>
   </section>
 
   <p class="assure"><img class="emo" src="./assets/4e517aa136ca9a07c70515094604c992.png" alt=""> Acceso inmediato · <img class="emo" src="./assets/9397722dea3de2072f224d2f1731db55.png" alt=""> Garantía de 7 días · Pago único, sin cuotas</p>
@@ -174,33 +178,8 @@ details ul{font-size:18px;gap:8px;padding:6px 0 4px}
 
 <script>
 {
-/* ===== CONFIGURACIÓN =====
-   PLAN_BASE: el plan de Whop que ya usás.
- */
-const PLAN_BASE = 'plan_2wGnanuQNOUlc';
 const END = Date.parse('2026-12-01T05:59:00Z');
-/* ========================= */
-
 const $ = id => document.getElementById(id);
-const usd = n => 'US$ ' + n.toFixed(2).replace('.', ',');
-
-/* Formulario de Whop: se vuelve a montar al cambiar de plan */
-function mountWhop(plan){
-  const slot = $('whop-slot');
-  slot.innerHTML = '';
-  const d = document.createElement('div');
-  d.setAttribute('data-whop-checkout-plan-id', plan);
-  slot.appendChild(d);
-  const old = document.getElementById('whop-loader');
-  if (old) old.remove();
-  const s = document.createElement('script');
-  s.id = 'whop-loader';
-  s.async = true;
-  s.src = 'https://js.whop.com/static/checkout/loader.js';
-  document.body.appendChild(s);
-}
-
-mountWhop(PLAN_BASE);
 
 /* Cuenta regresiva real hasta el fin del Black Friday */
 const two = n => String(n).padStart(2, '0');
@@ -218,6 +197,57 @@ if (window.matchMedia('(min-width:900px)').matches) { const dt = document.queryS
 /* Mantener los parámetros de la URL (UTM) en el enlace de vuelta */
 if (location.search) document.querySelectorAll('a[href="/"]').forEach(a => a.href = '/' + location.search);
 }
+</script>
+<script type="module">
+  const checkoutContainer = document.querySelector('#whop-slot');
+  const trackedPayments = new Set();
+
+  function trackPurchase({ result, paymentId }) {
+    if (result !== 'payment' || !paymentId || typeof window.fbq !== 'function') {
+      return;
+    }
+
+    const storageKey = 'cocina-resuelta:purchase:' + paymentId;
+    if (trackedPayments.has(paymentId)) return;
+
+    try {
+      if (window.localStorage.getItem(storageKey)) return;
+    } catch {
+      // The pixel can still report purchases when storage is unavailable.
+    }
+
+    window.fbq('trackSingle', '968612889424728', 'Purchase', {
+      value: 11.99,
+      currency: 'USD',
+      content_name: 'Cocina Resuelta'
+    }, { eventID: paymentId });
+
+    trackedPayments.add(paymentId);
+    try {
+      window.localStorage.setItem(storageKey, '1');
+    } catch {
+      // The in-memory set still prevents duplicates on this page.
+    }
+  }
+
+  try {
+    await window.WhopElements().checkout.create({
+      plan: 'plan_2wGnanuQNOUlc',
+      locale: 'es',
+      onComplete: trackPurchase,
+      appearance: {
+        classes: {
+          'whop-CheckoutPayButton': {
+            backgroundColor: '#1f3d2e'
+          }
+        }
+      }
+    }).create('checkout').mount('#whop-slot');
+  } catch (error) {
+    checkoutContainer.hidden = true;
+    document.querySelector('#whop-error').hidden = false;
+    console.error('No se pudo abrir el formulario de Whop.', error);
+  }
 </script>
 </body>
 </html>
