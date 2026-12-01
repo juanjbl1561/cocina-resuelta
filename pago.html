@@ -29,7 +29,7 @@ fbq('track','InitiateCheckout',{value:11.99,currency:'USD',content_name:'Cocina 
 body{font:15px/1.45 'DM Sans',system-ui,sans-serif;background:#FBF6EC;color:#1E2B23}
 .emo{width:1.15em;height:1.15em;vertical-align:-0.2em;display:inline-block}
 
-/* Franja Black Friday en una sola línea */
+/* Franja de la oferta navideña en una sola línea */
 .topbar{background:#0B0B0B;background-image:radial-gradient(120% 140% at 0% 0%,rgba(212,175,55,.22) 0%,rgba(11,11,11,0) 55%);border-bottom:1px solid #8C6D1F;padding:7px 12px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;color:#E8E1CC;flex-wrap:wrap}
 .bf-t{font-family:'Fraunces',serif;font-weight:700;font-style:italic;font-size:15px;background:linear-gradient(90deg,#F7E7A1,#D4AF37 45%,#F7E7A1 70%,#B8912E);-webkit-background-clip:text;background-clip:text;color:transparent}
 .timer{font-variant-numeric:tabular-nums;font-weight:700;color:#F4D77A;border:1px solid #8C6D1F;border-radius:6px;padding:1px 7px;white-space:nowrap}
@@ -136,7 +136,7 @@ details ul{font-size:18px;gap:8px;padding:6px 0 4px}
 <body>
 
 <div class="topbar">
-  <span class="bf-t">Black Friday</span><span><strong style="color:#F4D77A">-52%</strong> termina en</span><span class="timer" id="cd">--</span>
+  <span class="bf-t">Oferta navideña</span><span><strong style="color:#F4D77A">-52%</strong> termina en</span><span class="timer" id="cd">--</span>
 </div>
 
 <div class="page">
@@ -178,10 +178,10 @@ details ul{font-size:18px;gap:8px;padding:6px 0 4px}
 
 <script>
 {
-const END = Date.parse('2026-12-01T05:59:00Z');
+const END = Date.parse('2027-01-01T04:00:00Z');
 const $ = id => document.getElementById(id);
 
-/* Cuenta regresiva real hasta el fin del Black Friday */
+/* Cuenta regresiva real hasta el fin de la oferta navideña */
 const two = n => String(n).padStart(2, '0');
 function tick(){
   let s = Math.max(0, Math.floor((END - Date.now()) / 1000));
